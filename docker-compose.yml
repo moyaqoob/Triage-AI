@@ -1,0 +1,23 @@
+services:
+  triage-api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: production
+      LOG_LEVEL: INFO
+      API_KEY: ${API_KEY:-change-me}
+      CHECKPOINT_PATH: /data/checkpoints.db
+      TICKET_STORE_PATH: /data/tickets.db
+      REMEDIATION_DRY_RUN: "true"
+      LLM_ENABLED: "false"
+    volumes:
+      - triage-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  triage-data:
